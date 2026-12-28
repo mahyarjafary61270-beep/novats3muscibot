@@ -39,9 +39,48 @@ function friendlyYtDlpError(stderr, fallback) {
   return msg ? `خطا در پخش‌کننده: ${msg.slice(0, 180)}` : (fallback || 'خطا در پخش‌کننده');
 }
 
-function runYtDlp(args, options = {}) {
+// Newer yt-dlp releases solve YouTube's JavaScript challenges with an external
+// runtime (yt-dlp-ejs) and only enable Deno by default; Node.js has to be
+// enabled explicitly. Probe once whether this yt-dlp build knows the flag so
+// older binaries keep working too. Node is on PATH in the Docker image.
+let jsRuntimeSupport = null;
+
+function probeJsRuntimeSupport() {
+  if (jsRuntimeSupport !== null) return Promise.resolve(jsRuntimeSupport);
+  return new Promise((resolve) => {
+    let out = '';
+    let done = false;
+    const finish = (value) => {
+      if (done) return;
+      done = true;
+      jsRuntimeSupport = value;
+      resolve(value);
+    };
+    let child;
+    try {
+      child = spawn(YTDLP_PATH, ['--ignore-config', '--help'], { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
+    } catch (_) {
+      finish(false);
+      return;
+    }
+    const timer = setTimeout(() => {
+      try { child.kill('SIGKILL'); } catch (_) { /* ignore */ }
+      finish(false);
+    }, 8000);
+    child.stdout.setEncoding('utf8');
+    child.stdout.on('data', (chunk) => {
+      out += chunk;
+      if (out.length > 500000) out = out.slice(0, 500000);
+    });
+    child.on('error', () => { clearTimeout(timer); finish(false); });
+    child.on('close', () => { clearTimeout(timer); finish(out.includes('--js-runtimes')); });
+  });
+}
+
+async function runYtDlp(args, options = {}) {
   const { timeoutMs = DEFAULT_TIMEOUT, maxBuffer = DEFAULT_MAX_BUFFER, nice = true } = options;
   const fullArgs = ['--ignore-config'];
+  if (await probeJsRuntimeSupport()) fullArgs.push('--js-runtimes', 'node');
   if (nice) fullArgs.push('--no-warnings', '--no-progress', '--no-color');
   fullArgs.push(...args);
 

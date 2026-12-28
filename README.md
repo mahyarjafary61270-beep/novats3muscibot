@@ -84,7 +84,7 @@
 2. Railway به‌صورت خودکار `Dockerfile` را می‌سازد (فایل `railway.json` هم آماده است).
 3. **حجم دائمی (مهم):** به سرویس یک **Volume** اضافه کن و مسیر اتصال آن را `/data` بگذار. همه تنظیمات، پلی‌لیست‌ها، تاریخچه و هویت ربات داخل همین مسیر ذخیره می‌شوند. بدون Volume، هر بار استقرار مجدد همه‌چیز از صفر شروع می‌شود.
 4. در بخش **Variables** متغیرها را تنظیم کن (جدول پایین). حداقل `PANEL_PASSWORD` را تعیین کن.
-5. در بخش **Settings → Networking** یک **Generate Domain** بزن (پورت هدف `3000`). اگر Railway خودش `PORT` را ست کرد، برنامه از همان استفاده می‌کند.
+5. در بخش **Settings → Networking** یک **Generate Domain** بزن. پورت هدف همان مقدار متغیر `PORT` است (پیش‌فرض `3000`)؛ اگر Railway خودش `PORT` را ست کرده باشد، برنامه از همان استفاده می‌کند و پورت هدف را روی همان عدد بگذار.
 6. بعد از تمام شدن Deploy، آدرس دامنه را باز کن و با رمز پنل وارد شو.
 
 ### اولین ورود
@@ -309,7 +309,7 @@ docker run -d --name nova -p 3000:3000 -v nova-data:/data --env-file .env novats
 1. [Create a Railway project](https://railway.com) and choose **Deploy from GitHub repo** → `novats3muscibot` (or use the **Deploy on Railway** button at the top). Railway builds the `Dockerfile` automatically (`railway.json` is included).
 2. **Add a Volume mounted at `/data`** — settings, playlists, history, generated bot configs and the bot identity live there. Without a volume everything resets on each redeploy.
 3. Set variables (at minimum `PANEL_PASSWORD`) — see the table below.
-4. Under **Settings → Networking**, generate a domain (target port `3000`).
+4. Under **Settings → Networking**, generate a domain. The target port is the value of `PORT` (default `3000`); if Railway injects its own `PORT`, the app listens on that value — set the target port to match.
 5. Open the domain and log in. If you did not set `PANEL_PASSWORD`, copy the generated password printed in the **Deploy Logs** (also saved to `/data/panel-password.txt`).
 6. If `TS_SERVER_ADDRESS` and `TS_ADMIN_UID` were set before the first start, the bot connects right away. Otherwise complete the 3-step Persian setup wizard: server address/port (+ optional server password) → bot name, default channel (+ optional channel password) → admin UID (+ optional new panel password).
 
