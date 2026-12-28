@@ -1,0 +1,19 @@
+{
+  "name": "nova-ts3-music-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NOVA — premium TeamSpeak 3 music bot with a minimal dark Persian web panel",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "ws": "^8.18.0"
+  },
+  "license": "MIT",
+  "author": "Mahyar"
+}

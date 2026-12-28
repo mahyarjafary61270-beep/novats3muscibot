@@ -1,0 +1,30 @@
+# dependencies
+node_modules/
+
+# local runtime data (settings, playlists, generated bot config, identities, logs)
+data/
+runtime/
+
+# environment / secrets — never commit real server addresses, UIDs or passwords
+.env
+.env.*
+!/.env.example
+*.local
+
+# logs
+*.log
+npm-debug.log*
+
+# .NET build artifacts of the plugin sources (compiled DLLs are committed in bot-assets/plugins/)
+plugins/src/*/bin/
+plugins/src/*/obj/
+plugins/src/**/bin/
+plugins/src/**/obj/
+*.user
+
+# editors / OS
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini

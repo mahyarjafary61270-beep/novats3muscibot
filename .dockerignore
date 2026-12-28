@@ -1,0 +1,20 @@
+# version control / local state
+.git
+.gitignore
+data
+node_modules
+npm-debug.log*
+*.log
+.env
+.env.*
+
+# not needed inside the runtime image (the image only copies server/, public/, bot-assets/)
+plugins
+docs
+README.md
+LICENSE
+railway.json
+Dockerfile
+.dockerignore
+logo.png
+NOVA TeamSpeak Music Bot.png
