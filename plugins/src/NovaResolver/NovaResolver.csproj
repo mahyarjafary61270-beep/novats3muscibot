@@ -1,18 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>netcoreapp3.1</TargetFramework>
-    <LangVersion>8.0</LangVersion>
-    <Nullable>disable</Nullable>
     <AssemblyName>NovaResolver</AssemblyName>
     <RootNamespace>Nova</RootNamespace>
-    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
-    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-    <GenerateDependencyFile>false</GenerateDependencyFile>
-    <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
-    <DebugType>none</DebugType>
-    <NoWarn>$(NoWarn);NETSDK1138;CS0618</NoWarn>
-    <TS3BotRefs Condition="'$(TS3BotRefs)' == ''">$(MSBuildThisFileDirectory)..\..\..\bot-assets\refs</TS3BotRefs>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\Shared\Bridge.cs" Link="Bridge.cs" />

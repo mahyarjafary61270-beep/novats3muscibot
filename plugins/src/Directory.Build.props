@@ -1,0 +1,57 @@
+<Project>
+  <!--
+    NOVA plugins are loaded with Assembly.Load(byte[]) into an individual
+    AssemblyLoadContext by TS3AudioBot. The official TS3AudioBot binary is
+    published trimmed (PublishTrimmed=true), so several framework facade
+    assemblies (for example System.Threading.Tasks.dll and
+    System.Diagnostics.Debug.dll) are NOT present in its single-file bundle.
+
+    Compiling against the normal netcoreapp3.1 reference assemblies makes the
+    C# compiler emit references to those missing facades, which then fail at
+    runtime with "Could not load file or assembly 'System.Threading.Tasks'".
+
+    To avoid that, compile directly against the .NET Core 3.1 runtime
+    implementation assemblies (System.Private.CoreLib + runtime pack). That
+    way all emitted assembly references point to assemblies that are present
+    in the trimmed TS3AudioBot bundle. Rebuild with the Microsoft.NETCore.App
+    3.1.13 runtime pack restored in the NuGet cache (or pass
+    -p:NetCoreRuntimePack=...).
+  -->
+  <PropertyGroup>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+    <LangVersion>8.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+    <DebugType>none</DebugType>
+    <NoWarn>$(NoWarn);NETSDK1138;CS0618;MSB3277;CS1701</NoWarn>
+
+    <!-- Compile against runtime implementation assemblies instead of facade reference assemblies. -->
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+
+    <TS3BotRefs Condition="'$(TS3BotRefs)' == ''">$(MSBuildThisFileDirectory)..\..\bot-assets\refs</TS3BotRefs>
+    <NetCoreRuntimeRid Condition="'$(NetCoreRuntimeRid)' == ''">win-x64</NetCoreRuntimeRid>
+    <NetCoreRuntimeVersion Condition="'$(NetCoreRuntimeVersion)' == ''">3.1.13</NetCoreRuntimeVersion>
+    <NetCorePackagesRoot Condition="'$(NetCorePackagesRoot)' == '' and '$(NuGetPackageRoot)' != ''">$(NuGetPackageRoot)</NetCorePackagesRoot>
+    <NetCorePackagesRoot Condition="'$(NetCorePackagesRoot)' == '' and '$(NUGET_PACKAGES)' != ''">$(NUGET_PACKAGES)</NetCorePackagesRoot>
+    <NetCorePackagesRoot Condition="'$(NetCorePackagesRoot)' == '' and '$(UserProfile)' != ''">$(UserProfile)\.nuget\packages\</NetCorePackagesRoot>
+    <NetCorePackagesRoot Condition="'$(NetCorePackagesRoot)' == ''">$(Home)/.nuget/packages/</NetCorePackagesRoot>
+    <NetCoreRuntimePack Condition="'$(NetCoreRuntimePack)' == ''">$(NetCorePackagesRoot)microsoft.netcore.app.runtime.$(NetCoreRuntimeRid)/$(NetCoreRuntimeVersion)</NetCoreRuntimePack>
+    <NetCoreRuntimeLib>$(NetCoreRuntimePack)/runtimes/$(NetCoreRuntimeRid)/lib/netcoreapp3.1</NetCoreRuntimeLib>
+    <NetCoreCoreLib Condition="'$(NetCoreCoreLib)' == ''">$(NetCoreRuntimePack)/runtimes/$(NetCoreRuntimeRid)/native/System.Private.CoreLib.dll</NetCoreCoreLib>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <NetCoreRuntimeAssembly Include="$(NetCoreRuntimeLib)/*.dll" />
+    <Reference Include="@(NetCoreRuntimeAssembly)">
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="System.Private.CoreLib">
+      <HintPath>$(NetCoreCoreLib)</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

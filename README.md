@@ -269,6 +269,7 @@ docker run -d --name nova -p 3000:3000 -v nova-data:/data --env-file .env novats
 | بعد از ری‌استارت همه‌چیز پاک می‌شود | Volume را به `/data` وصل نکرده‌ای. |
 | Build در مرحله `apt-get` با خطای 404 / `Unable to fetch some archives` شکست می‌خورد | نسخه فعلی `Dockerfile` این مشکل را حل کرده است (منابع apt به آرشیو رسمی Debian، `archive.debian.org`، اشاره می‌کنند چون بسته‌های bullseye از `deb.debian.org` برداشته شده‌اند). کافی است آخرین کامیت را دوباره Deploy کنی. |
 | پیام «پروسه ربات متوقف شد (code 2)» یا خطای `Couldn't find libopus` | TS3AudioBot کتابخانه `libopus.so` را صدا می‌زند، ولی بسته `libopus0` فقط `libopus.so.0` را دارد. `libopus-dev` (که فقط یک سیم‌لینک و هدر اضافه می‌کند) به ایمیج اضافه شده است؛ آخرین کامیت را دوباره Deploy کن. |
+| خطای `Could not load file or assembly 'System.Threading.Tasks, Version=4.1.2.0'` هنگام پخش رادیو یا آهنگ | پلاگین‌ها به اسمبلی‌های فریم‌ورک ارجاع می‌دادند که در بسته trimmed ربات وجود ندارند. پلاگین‌های `bot-assets/plugins` حالا مستقیم علیه اسمبلی‌های اجرایی .NET Core 3.1 کامپایل شده‌اند؛ آخرین کامیت را دوباره Deploy کن. |
 | رمز پنل را فراموش کرده‌ام | اگر `PANEL_PASSWORD` ست شده، همان است. در غیر این صورت فایل `/data/panel-password.txt` را از Volume بخوان یا آن را حذف کن تا رمز جدید ساخته و در لاگ چاپ شود. |
 
 ## 🤝 اعتبارها
@@ -389,6 +390,7 @@ Live metadata (now playing, next track, cover, listeners) is fetched from `https
 - **Custom C# plugins (`plugins/src/` → `bot-assets/plugins/*.dll`):**
   - `NovaResolver.dll` — a resource resolver for TS3AudioBot that sends every link to the NOVA bridge (SoundCloud/YouTube via yt-dlp, Spotify via embed/API, radiox stations, direct streams), handles playlists/albums, and rejects plain-text `!play` queries with a Persian hint.
   - `NovaCommands.dll` — adds `!sc`, `!scs`, `!radio`, `!uid`, `!come`, `!queue`, hidden panel commands and replaces `!play` / `!help` with NOVA-aware versions.
+  - The plugins are compiled against the .NET Core 3.1 runtime implementation assemblies (`System.Private.CoreLib` + runtime pack) rather than the facade reference assemblies: the official TS3AudioBot binary is published trimmed, so facades such as `System.Threading.Tasks.dll` and `System.Diagnostics.Debug.dll` are absent from its single-file bundle and cannot be resolved by dynamically loaded plugins. See `plugins/src/Directory.Build.props`.
 - **Data directory (`/data`):** `nova-store.json` (settings, playlists, likes, history, stats, custom radios, cached metadata), `panel-password.txt` and `.session-secret` when the corresponding env variables are not set, and `ts3bot/` (generated configs, bot identity in `bots/nova/bot.toml`, copied plugins, `ts3audiobot.db`).
 - **Security:** the TS3AudioBot Web API is bound to `localhost` only (port `58913`, overridable via `TS3BOT_API_PORT`) and never exposed publicly; the internal bridge requires the per-process `NOVA_INTERNAL_TOKEN`; external images are proxied through `/api/img` with SSRF guards and a 5 MB limit. Panel cookies are `HttpOnly`, `SameSite=Lax`, 30 days, signed with HMAC-SHA256 and bound to the current panel password.
 
@@ -425,6 +427,7 @@ docker run -d --name nova -p 3000:3000 -v nova-data:/data --env-file .env novats
 | YouTube playback fails | The Docker image downloads the latest `yt-dlp` at build time — redeploy to refresh it. |
 | Docker build fails in `apt-get` with 404 / `Unable to fetch some archives` | The current `Dockerfile` already fixes this: bullseye is EOL, so apt points at the official Debian archive (`archive.debian.org`) instead of `deb.debian.org`. Redeploy the latest commit. |
 | "Bot process stopped (code 2)" / `Couldn't find libopus` | TS3AudioBot P/Invokes `libopus.so`, while `libopus0` only ships `libopus.so.0`. The Dockerfile now also installs `libopus-dev` (which just adds the unversioned `libopus.so` symlink and headers). Redeploy the latest commit. |
+| `Could not load file or assembly 'System.Threading.Tasks, Version=4.1.2.0'` when playing radio or a song | The plugins referenced framework facades that are not present in the trimmed single-file TS3AudioBot bundle. The DLLs in `bot-assets/plugins` are now compiled against the .NET Core 3.1 runtime implementation assemblies; redeploy the latest commit. |
 | Radio metadata/cover is empty | Check outbound access to `https://radiox.pro/api/stations`; playback of the stream itself does not depend on it. |
 | Bot shows as manually disconnected | Press **Reconnect** on the dashboard / bot page. |
 | Everything resets after a redeploy | No volume is mounted at `/data`. |
