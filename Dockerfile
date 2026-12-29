@@ -60,9 +60,9 @@ COPY public ./public
 COPY bot-assets ./bot-assets
 
 # All persistent state (settings, playlists, history, generated bot config and
-# the bot identity) lives under /data. Attach a Railway volume here.
+# the bot identity) lives under /data. The directory is created here; on Railway
+# attach a Railway Volume mounted at /data (Dockerfile VOLUME is not supported).
 RUN mkdir -p /data
-VOLUME ["/data"]
 
 EXPOSE 3000
 

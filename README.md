@@ -82,7 +82,7 @@
 ### روش ۲ — از داشبورد Railway
 1. در [railway.com](https://railway.com) یک پروژه جدید بساز و گزینه **Deploy from GitHub repo** را انتخاب کن و مخزن `novats3muscibot` را بده.
 2. Railway به‌صورت خودکار `Dockerfile` را می‌سازد (فایل `railway.json` هم آماده است).
-3. **حجم دائمی (مهم):** به سرویس یک **Volume** اضافه کن و مسیر اتصال آن را `/data` بگذار. همه تنظیمات، پلی‌لیست‌ها، تاریخچه و هویت ربات داخل همین مسیر ذخیره می‌شوند. بدون Volume، هر بار استقرار مجدد همه‌چیز از صفر شروع می‌شود.
+3. **حجم دائمی (مهم):** در داشبورد Railway روی سرویس کلیک کن و از دکمه/تب **+ Volume** (یا `Ctrl+K → Add Volume`) یک **Railway Volume** بساز و **Mount path** را `/data` بگذار. همه تنظیمات، پلی‌لیست‌ها، تاریخچه و هویت ربات داخل همین مسیر ذخیره می‌شوند. بدون Volume، هر بار استقرار مجدد همه‌چیز از صفر شروع می‌شود. (Volume را از خود Railway اضافه کن؛ دستور `VOLUME` در Dockerfile توسط Railway پشتیبانی نمی‌شود و در همین ایمیج حذف شده است.)
 4. در بخش **Variables** متغیرها را تنظیم کن (جدول پایین). حداقل `PANEL_PASSWORD` را تعیین کن.
 5. در بخش **Settings → Networking** یک **Generate Domain** بزن. پورت هدف همان مقدار متغیر `PORT` است (پیش‌فرض `3000`)؛ اگر Railway خودش `PORT` را ست کرده باشد، برنامه از همان استفاده می‌کند و پورت هدف را روی همان عدد بگذار.
 6. بعد از تمام شدن Deploy، آدرس دامنه را باز کن و با رمز پنل وارد شو.
@@ -307,7 +307,7 @@ docker run -d --name nova -p 3000:3000 -v nova-data:/data --env-file .env novats
 ### Deploy on Railway
 
 1. [Create a Railway project](https://railway.com) and choose **Deploy from GitHub repo** → `novats3muscibot` (or use the **Deploy on Railway** button at the top). Railway builds the `Dockerfile` automatically (`railway.json` is included).
-2. **Add a Volume mounted at `/data`** — settings, playlists, history, generated bot configs and the bot identity live there. Without a volume everything resets on each redeploy.
+2. **Add a Railway Volume mounted at `/data`** — open the service in the Railway dashboard, click **+ Volume** (or `Ctrl+K → Add Volume`) and set **Mount path** to `/data`. Settings, playlists, history, generated bot configs and the bot identity live there; without a volume everything resets on each redeploy. (Use Railway Volumes — the Dockerfile `VOLUME` instruction is not supported by Railway and has been removed.)
 3. Set variables (at minimum `PANEL_PASSWORD`) — see the table below.
 4. Under **Settings → Networking**, generate a domain. The target port is the value of `PORT` (default `3000`); if Railway injects its own `PORT`, the app listens on that value — set the target port to match.
 5. Open the domain and log in. If you did not set `PANEL_PASSWORD`, copy the generated password printed in the **Deploy Logs** (also saved to `/data/panel-password.txt`).
