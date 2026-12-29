@@ -267,6 +267,7 @@ docker run -d --name nova -p 3000:3000 -v nova-data:/data --env-file .env novats
 | رادیو کاور/اطلاعات زنده ندارد | دسترسی سرور به `https://radiox.pro/api/stations` را بررسی کن؛ پخش استریم مستقل از آن کار می‌کند. |
 | ربات به‌صورت دستی قطع شده | در داشبورد/صفحه ربات روی «اتصال مجدد» بزن. |
 | بعد از ری‌استارت همه‌چیز پاک می‌شود | Volume را به `/data` وصل نکرده‌ای. |
+| Build در مرحله `apt-get` با خطای 404 / `Unable to fetch some archives` شکست می‌خورد | نسخه فعلی `Dockerfile` این مشکل را حل کرده است (منابع apt به آرشیو رسمی Debian، `archive.debian.org`، اشاره می‌کنند چون بسته‌های bullseye از `deb.debian.org` برداشته شده‌اند). کافی است آخرین کامیت را دوباره Deploy کنی. |
 | رمز پنل را فراموش کرده‌ام | اگر `PANEL_PASSWORD` ست شده، همان است. در غیر این صورت فایل `/data/panel-password.txt` را از Volume بخوان یا آن را حذف کن تا رمز جدید ساخته و در لاگ چاپ شود. |
 
 ## 🤝 اعتبارها
@@ -381,7 +382,7 @@ Live metadata (now playing, next track, cover, listeners) is fetched from `https
 
 ### Architecture & image details
 
-- **Runtime image:** `node:22-bullseye-slim` (bullseye is required because the official TS3AudioBot 0.12.0 linux-x64 build is a self-contained .NET Core 3.1 app needing `libssl1.1` and `libicu67`), plus `ffmpeg`, `libopus0`, `libcurl4` and the standalone `yt-dlp_linux` binary → `/usr/local/bin/yt-dlp`.
+- **Runtime image:** `node:22-bullseye-slim` (bullseye is required because the official TS3AudioBot 0.12.0 linux-x64 build is a self-contained .NET Core 3.1 app needing `libssl1.1` and `libicu67`), plus `ffmpeg`, `libopus0`, `libcurl4` and the standalone `yt-dlp_linux` binary → `/usr/local/bin/yt-dlp`. Bullseye is end-of-life, so the Dockerfile points apt at the official Debian archive (`archive.debian.org`) with `Check-Valid-Until=false`; the packages are no longer downloadable from `deb.debian.org` (its security pool returns 404).
 - **TS3AudioBot 0.12.0** (official GitHub release `TS3AudioBot_linux_x64.tar.gz`) is downloaded at build time into `/opt/ts3audiobot` (binary + `WebInterface/`).
 - **Node.js backend (`server/`)** serves the panel, the authenticated JSON API (`/api/*`), WebSocket updates (`/ws`) and the token-protected internal bridge (`/internal/ts3/*`) used by the plugins. It also supervises the bot process: generates `ts3audiobot.toml`, `bots/nova/bot.toml` and `rights.toml` from the panel settings, copies the compiled plugins, spawns the bot in `--non-interactive` mode, loads `NovaResolver.dll` then `NovaCommands.dll`, monitors health and restarts on failure with backoff.
 - **Custom C# plugins (`plugins/src/` → `bot-assets/plugins/*.dll`):**
@@ -421,6 +422,7 @@ docker run -d --name nova -p 3000:3000 -v nova-data:/data --env-file .env novats
 | `!come` is rejected | Check the `!come` mode in settings (`everyone` / `admin` / `off`); in `admin` mode only the admin UID may use it. |
 | Spotify search says credentials are missing | Set `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET`. Playing Spotify links works without them. |
 | YouTube playback fails | The Docker image downloads the latest `yt-dlp` at build time — redeploy to refresh it. |
+| Docker build fails in `apt-get` with 404 / `Unable to fetch some archives` | The current `Dockerfile` already fixes this: bullseye is EOL, so apt points at the official Debian archive (`archive.debian.org`) instead of `deb.debian.org`. Redeploy the latest commit. |
 | Radio metadata/cover is empty | Check outbound access to `https://radiox.pro/api/stations`; playback of the stream itself does not depend on it. |
 | Bot shows as manually disconnected | Press **Reconnect** on the dashboard / bot page. |
 | Everything resets after a redeploy | No volume is mounted at `/data`. |

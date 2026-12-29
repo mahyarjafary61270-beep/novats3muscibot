@@ -19,6 +19,22 @@ ENV DEBIAN_FRONTEND=noninteractive \
     YTDLP_PATH=/usr/local/bin/yt-dlp \
     PORT=3000
 
+# Debian 11 (bullseye) is end-of-life: its packages moved from deb.debian.org
+# to archive.debian.org (deb.debian.org still lists the old indexes but returns
+# 404 for the packages, which breaks apt-get install). Point apt at the archive.
+# Plain http is used because ca-certificates is not part of the slim base image
+# yet; Release files are still verified against the Debian archive keyring.
+RUN rm -f /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources \
+ && printf '%s\n' \
+      'deb http://archive.debian.org/debian bullseye main' \
+      'deb http://archive.debian.org/debian bullseye-updates main' \
+      'deb http://archive.debian.org/debian-security bullseye-security main' \
+      > /etc/apt/sources.list \
+ && printf '%s\n' \
+      'Acquire::Check-Valid-Until "false";' \
+      'Acquire::Retries "3";' \
+      > /etc/apt/apt.conf.d/99-archive
+
 # ffmpeg + opus for audio, OpenSSL 1.1 / ICU 67 / curl for the bundled bot.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
