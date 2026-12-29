@@ -36,12 +36,17 @@ RUN rm -f /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.
       > /etc/apt/apt.conf.d/99-archive
 
 # ffmpeg + opus for audio, OpenSSL 1.1 / ICU 67 / curl for the bundled bot.
+# libopus-dev is required on purpose: TS3AudioBot P/Invokes "libopus", which
+# resolves to the unversioned libopus.so symlink. The runtime package libopus0
+# only ships libopus.so.0, so without libopus-dev the bot exits with code 2
+# ("Couldn't find libopus"). libopus-dev only adds the symlink + headers.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       ca-certificates \
       curl \
       ffmpeg \
       libopus0 \
+      libopus-dev \
       libssl1.1 \
       libicu67 \
       libcurl4 \
